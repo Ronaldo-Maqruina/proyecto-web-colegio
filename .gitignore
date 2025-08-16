@@ -1,0 +1,16 @@
+# Dependencias
+/backend/node_modules
+/frontend/node_modules
+
+# Archivos de entorno (¡MUY IMPORTANTE!)
+/backend/.env
+/frontend/.env
+.env
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build folder (para cuando despleguemos el frontend)
+/frontend/build
