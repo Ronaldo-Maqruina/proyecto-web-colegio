@@ -15,7 +15,9 @@ const seccionRoutes = require('./routes/seccion.routes');
 const docenteRoutes = require('./routes/docente.routes');
 const alumnoRoutes = require('./routes/alumno.routes');
 const asignacionRoutes = require('./routes/asignacion.routes');
-const notasRoutes = require('./routes/notas.routes');
+const rubricaRoutes = require('./routes/rubrica.routes');
+const calificacionRoutes = require('./routes/calificacion.routes');
+const promedioRoutes = require('./routes/promedio.routes');
 
 const app = express();
 
@@ -37,7 +39,10 @@ app.use('/api/secciones', seccionRoutes);
 app.use('/api/docentes', docenteRoutes);
 app.use('/api/alumnos', alumnoRoutes);
 app.use('/api/asignaciones', asignacionRoutes);
-app.use('/api/notas', notasRoutes);
+app.use('/api/rubricas', rubricaRoutes);
+app.use('/api/calificaciones', calificacionRoutes);
+app.use('/api/promedios', promedioRoutes);
+app.use('/api/reportes', require('./routes/reporte.routes'));
 
 const PORT = process.env.PORT || 5000;
 

@@ -62,17 +62,22 @@ CREATE TABLE asignaciones (
     UNIQUE (docente_id, curso_id, grado_id, seccion_id) -- Evita duplicados
 );
 
--- 6. Tabla de Notas
--- El corazón del sistema académico.
-CREATE TABLE notas (
+-- (NUEVA) Tabla de Rúbricas o Criterios de Evaluación
+CREATE TABLE rubricas (
     id SERIAL PRIMARY KEY,
-    alumno_id INTEGER NOT NULL REFERENCES alumnos(id),
-    curso_id INTEGER NOT NULL REFERENCES cursos(id),
-    bimestre INTEGER NOT NULL CHECK (bimestre >= 1 AND bimestre <= 4),
+    nombre VARCHAR(255) NOT NULL,
+    peso NUMERIC(3, 2) NOT NULL CHECK (peso > 0 AND peso <= 1),
+    asignacion_id INTEGER NOT NULL REFERENCES asignaciones(id) ON DELETE CASCADE,
+    bimestre INTEGER NOT NULL CHECK (bimestre >= 1 AND bimestre <= 4)
+);
+
+-- Tabla de Calificaciones por Rúbrica (SIN OBSERVACIÓN)
+CREATE TABLE calificaciones (
+    id SERIAL PRIMARY KEY,
+    alumno_id INTEGER NOT NULL REFERENCES alumnos(id) ON DELETE CASCADE,
+    rubrica_id INTEGER NOT NULL REFERENCES rubricas(id) ON DELETE CASCADE,
     nota NUMERIC(4, 2) NOT NULL CHECK (nota >= 0 AND nota <= 20),
-    observacion TEXT,
-    fecha_registro TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE (alumno_id, curso_id, bimestre) -- Un alumno solo puede tener una nota por curso y bimestre
+    UNIQUE (alumno_id, rubrica_id)
 );
 
 -- 7. Tabla de Comunicados
@@ -93,6 +98,17 @@ CREATE TABLE eventos_calendario (
     fecha_inicio DATE NOT NULL,
     fecha_fin DATE,
     tipo_evento VARCHAR(50) NOT NULL CHECK (tipo_evento IN ('Feriado', 'Reunión', 'Evaluación', 'Actividad'))
+);
+
+-- (NUEVA) Tabla para Promedios y Observaciones Bimestrales
+CREATE TABLE promedios (
+    id SERIAL PRIMARY KEY,
+    alumno_id INTEGER NOT NULL REFERENCES alumnos(id) ON DELETE CASCADE,
+    asignacion_id INTEGER NOT NULL REFERENCES asignaciones(id) ON DELETE CASCADE,
+    bimestre INTEGER NOT NULL CHECK (bimestre >= 1 AND bimestre <= 4),
+    promedio_ponderado NUMERIC(4, 2),
+    observacion TEXT,
+    UNIQUE (alumno_id, asignacion_id, bimestre)
 );
 
 -- Insertamos los roles básicos para que el sistema funcione

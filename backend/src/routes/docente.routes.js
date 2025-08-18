@@ -1,27 +1,29 @@
-// src/routes/docente.routes.js
+// backend/src/routes/docente.routes.js
 const express = require('express');
 const router = express.Router();
 const { 
   createDocente, 
   getAllDocentes,
   updateDocente,
-  deleteDocente
+  deleteDocente,
+  getMisAsignaciones, // <-- IMPORTA LA NUEVA FUNCIÓN
 } = require('../controllers/docente.controller');
 
 const authMiddleware = require('../middleware/auth.middleware');
 const { isAdmin } = require('../middleware/admin.middleware');
+const { isDocente } = require('../middleware/docente.middleware'); // <-- IMPORTA EL MIDDLEWARE DE DOCENTE
 
-// Todas las rutas aquí son solo para Admins
-router.use(authMiddleware, isAdmin);
-
-// Rutas para /api/docentes
+// --- Rutas solo para Admins ---
 router.route('/')
-  .post(createDocente)
-  .get(getAllDocentes);
+  .post([authMiddleware, isAdmin], createDocente)
+  .get([authMiddleware, isAdmin], getAllDocentes);
 
-// Rutas para /api/docentes/:id (el :id es el ID del USUARIO)
 router.route('/:id')
-  .put(updateDocente)
-  .delete(deleteDocente);
+  .put([authMiddleware, isAdmin], updateDocente)
+  .delete([authMiddleware, isAdmin], deleteDocente);
+
+// --- Rutas solo para Docentes ---
+router.route('/mis-asignaciones')
+  .get([authMiddleware, isDocente], getMisAsignaciones); // <-- AÑADE LA NUEVA RUTA PROTEGIDA
 
 module.exports = router;

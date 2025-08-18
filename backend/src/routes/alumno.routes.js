@@ -1,27 +1,29 @@
-// src/routes/alumno.routes.js
+// backend/src/routes/alumno.routes.js
 const express = require('express');
 const router = express.Router();
 const { 
   createAlumno, 
   getAllAlumnos,
   updateAlumno,
-  deleteAlumno
+  deleteAlumno,
+  getMisCursos,
+  getMiBoletinPorCurso
 } = require('../controllers/alumno.controller');
 
 const authMiddleware = require('../middleware/auth.middleware');
 const { isAdmin } = require('../middleware/admin.middleware');
+const { isAlumno } = require('../middleware/alumno.middleware');
 
-// Todas las rutas aquí son solo para Admins
-router.use(authMiddleware, isAdmin);
+// --- Rutas de ADMIN ---
+router.post('/', [authMiddleware, isAdmin], createAlumno);
+router.put('/:id', [authMiddleware, isAdmin], updateAlumno);
+router.delete('/:id', [authMiddleware, isAdmin], deleteAlumno);
 
-// Rutas para /api/alumnos
-router.route('/')
-  .post(createAlumno)
-  .get(getAllAlumnos);
+// --- Ruta para ADMIN y DOCENTES ---
+router.get('/', authMiddleware, getAllAlumnos);
 
-// Rutas para /api/alumnos/:id (el :id es el ID del USUARIO)
-router.route('/:id')
-  .put(updateAlumno)
-  .delete(deleteAlumno);
+// --- RUTAS EXCLUSIVAS PARA ALUMNOS ---
+router.get('/mis-cursos', [authMiddleware, isAlumno], getMisCursos);
+router.get('/mis-notas/:asignacion_id', [authMiddleware, isAlumno], getMiBoletinPorCurso);
 
 module.exports = router;

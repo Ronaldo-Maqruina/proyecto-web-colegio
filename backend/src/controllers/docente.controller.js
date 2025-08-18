@@ -125,3 +125,41 @@ exports.deleteDocente = async (req, res) => {
     client.release();
   }
 };
+
+// @desc    Obtener las asignaciones del docente actualmente logueado
+// @route   GET /api/docentes/mis-asignaciones
+// @access  Private (Docente)
+exports.getMisAsignaciones = async (req, res) => {
+  // El ID del usuario logueado nos lo da el middleware de autenticación
+  const usuario_id = req.user.id; 
+
+  try {
+    // Esta consulta une las tablas para darnos toda la información que el frontend necesita
+    // en un solo viaje a la base de datos.
+    const query = `
+      SELECT 
+        asig.id,
+        asig.curso_id,
+        c.nombre_curso,
+        asig.grado_id,
+        g.nombre_grado,
+        asig.seccion_id,
+        s.nombre_seccion
+      FROM asignaciones asig
+      JOIN docentes d ON asig.docente_id = d.id
+      JOIN cursos c ON asig.curso_id = c.id
+      JOIN grados g ON asig.grado_id = g.id
+      JOIN secciones s ON asig.seccion_id = s.id
+      WHERE d.usuario_id = $1
+      ORDER BY c.nombre_curso, g.nombre_grado;
+    `;
+    
+    const asignaciones = await pool.query(query, [usuario_id]);
+    
+    res.json(asignaciones.rows);
+
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Error del Servidor');
+  }
+};
